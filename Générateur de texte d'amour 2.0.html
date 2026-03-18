@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>LoveApp 💌</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+      color: #333;
+    }
+
+    /* Vidéo de fond */
+    #background-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -3;
+      filter: blur(4px) brightness(0.7);
+    }
+
+    /* Overlay sombre */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: -2;
+    }
+
+    /* Cœurs animés */
+    .heart {
+      position: fixed;
+      color: #ff4081;
+      font-size: 18px;
+      animation: fall 6s linear infinite;
+      opacity: 0.8;
+      z-index: -1;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh);
+        opacity: 0;
+      }
+    }
+
+    .main {
+      position: relative;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+      color: #333;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #e91e63;
+      margin-top: 0;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input, select, button, textarea {
+      width: 100%;
+      margin-top: 5px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 12px;
+      background: #e91e63;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #c2185b;
+    }
+
+    textarea {
+      margin-top: 10px;
+      height: 120px;
+      resize: none;
+    }
+
+    #login {
+      max-width: 400px;
+      margin: 80px auto;
+    }
+
+    #app {
+      display: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      background: #f8bbd0;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      color: #880e4f;
+    }
+
+    .tab-btn.active {
+      background: #e91e63;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    #listePersonnes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .person-card {
+      background: rgba(255,255,255,0.95);
+      border-radius: 10px;
+      padding: 10px;
+      width: 150px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      cursor: pointer;
+    }
+
+    .person-card img,
+    .person-placeholder {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8bbd0;
+      color: #880e4f;
+      font-weight: bold;
+      font-size: 24px;
+    }
+
+    #historique {
+      list-style: none;
+      padding-left: 0;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    #historique li {
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+
+    .music-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .music-controls button {
+      width: auto;
+      padding: 6px 10px;
+      margin-top: 0;
+    }
+
+    .music-controls select,
+    .music-controls input[type="file"] {
+      width: auto;
+    }
+
+    .music-controls input[type="range"] {
+      width: 150px;
+    }
+
+    #personDetails {
+      margin-top: 15px;
+      border-top: 1px solid #ddd;
+      padding-top: 10px;
+    }
+
+    .person-message {
+      border-bottom: 1px solid #eee;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+
+    .person-message button {
+      width: auto;
+      padding: 4px 8px;
+      margin-right: 5px;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    .badge-result {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      margin-left: 5px;
+    }
+
+    .badge-oui {
+      background: #c8e6c9;
+      color: #2e7d32;
+    }
+
+    .badge-non {
+      background: #ffcdd2;
+      color: #c62828;
+    }
+
+    @media (max-width: 600px) {
+      .main {
+        margin: 20px auto;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Vidéo de fond -->
+  <video autoplay muted loop id="background-video">
+    <source src="ta_video.mp4" type="video/mp4">
+  </video>
+
+  <div class="overlay"></div>
+
+  <!-- Musique d'ambiance -->
+  <audio id="musique" loop>
+    <source id="musiqueSource" src="musique_defaut.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- Login -->
+  <div id="login" class="card">
+    <h1>LoveApp 💌</h1>
+    <h2>Connexion</h2>
+    <label for="user">Ton pseudo</label>
+    <input id="user" placeholder="Ex : Emilien">
+    <button onclick="login()">Entrer</button>
+  </div>
+
+  <!-- Application -->
+  <div id="app" class="main">
+    <div class="card">
+      <h1>LoveApp 💌</h1>
+      <p style="text-align:center;">Ton espace pour créer et garder tes messages d'amour, en restant toujours respectueux.</p>
+
+      <div class="music-controls">
+        <button onclick="playMusic()">▶ Musique</button>
+
+        <label style="margin:0;font-weight:normal;">Choix :</label>
+        <select id="musiqueChoix" onchange="choisirMusiqueIntegrée()">
+          <option value="defaut">Musique par défaut</option>
+          <option value="m1">Ambiance piano 1</option>
+          <option value="m2">Ambiance piano 2</option>
+          <option value="m3">Ambiance guitare</option>
+          <option value="m4">Ambiance lo-fi 1</option>
+          <option value="m5">Ambiance lo-fi 2</option>
+          <option value="m6">Ambiance douce 1</option>
+          <option value="m7">Ambiance douce 2</option>
+          <option value="m8">Ambiance romantique 1</option>
+          <option value="m9">Ambiance romantique 2</option>
+          <option value="m10">Ambiance calme</option>
+        </select>
+
+        <label style="margin:0;font-weight:normal;">Ou ta musique :</label>
+        <input type="file" id="musiqueFile" accept="audio/*" onchange="chargerMusiquePerso()">
+
+        <label for="volume" style="margin:0;font-weight:normal;">Volume :</label>
+        <input type="range" id="volume" min="0" max="1" step="0.05" value="0.4" onchange="changeVolume(this.value)">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('tab-generateur', this)">Générateur</button>
+        <button class="tab-btn" onclick="openTab('tab-historique', this)">Historique</button>
+        <button class="tab-btn" onclick="openTab('tab-personnes', this)">Personnes que j'aime</button>
+      </div>
+
+      <!-- Générateur -->
+      <div id="tab-generateur" class="tab-content active">
+        <h2>Générateur de messages 💌</h2>
+
+        <label for="name">Prénom de la personne :</label>
+        <input type="text" id="name" placeholder="Ex : Léa, Lucas...">
+
+        <label for="type">Type de message :</label>
+        <select id="type">
+          <option value="seduire">Pour séduire (doux et respectueux)</option>
+          <option value="amour">Déclaration d'amour</option>
+          <option value="mignon">Message mignon</option>
+          <option value="crush">Je suis en crush sur lui/elle</option>
+        </select>
+
+        <button onclick="genererMessage()">Générer le message</button>
+
+        <label for="result">Ton message :</label>
+        <textarea id="result" readonly></textarea>
+        <button onclick="copierMessage()">Copier le message</button>
+      </div>
+
+      <!-- Historique général -->
+      <div id="tab-historique" class="tab-content">
+        <h2>Historique des messages</h2>
+        <ul id="historique"></ul>
+        <button onclick="viderHistorique()">Vider l'historique</button>
+      </div>
+
+      <!-- Personnes -->
+      <div id="tab-personnes" class="tab-content">
+        <h2>Personnes que j'aime 💞</h2>
+
+        <label for="nomPersonne">Nom :</label>
+        <input id="nomPersonne" placeholder="Ex : Léa">
+
+        <label for="imagePersonne">Image (facultative) :</label>
+        <input id="imagePersonne" type="file" accept="image/*">
+
+        <button onclick="ajouterPersonne()">Ajouter / Mettre à jour</button>
+
+        <div id="listePersonnes"></div>
+
+        <div id="personDetails"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Cœurs animés ----------
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = '❤';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }
+    setInterval(createHeart, 1000);
+
+    // ---------- Connexion ----------
+    function login() {
+      const user = document.getElementById("user").value.trim();
+      if (!user) {
+        alert("Entre un pseudo.");
+        return;
+      }
+      localStorage.setItem("user", user);
+      document.getElementById("login").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      afficherPersonnes();
+      afficherHistorique();
+    }
+
+    // ---------- Onglets ----------
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if (id === 'tab-personnes') {
+        afficherPersonnes();
+      }
+      if (id === 'tab-historique') {
+        afficherHistorique();
+      }
+    }
+
+    // ---------- Générateur de messages ----------
+    function genererMessage() {
+      const name = document.getElementById('name').value.trim();
+      const type = document.getElementById('type').value;
+      const result = document.getElementById('result');
+
+      if (!name) {
+        result.value = "Écris d'abord le prénom 😉";
+        return;
+      }
+
+      let message = "";
+
+      if (type === "seduire") {
+        const templates = [
+          `${name}, tu as quelque chose de spécial qui rend mes journées plus belles.`,
+          `Je ne sais pas si tu t’en rends compte, ${name}, mais tu fais battre mon cœur un peu plus vite.`,
+          `${name}, chaque fois que je pense à toi, un sourire se dessine sur mon visage.`
+        ];
+        message = templates[Math.floor(Math.random() * templates.length)];
+      }
+
+      if (type === "amour") {
+        const templates = [
+          `${name}, je tiens énormément à toi, plus que je ne saurais le dire.`,
+          `Il y a quelque chose de très précieux chez toi, ${name}, et ça me touche profondément.`,
+          `${name}, tu comptes beaucoup pour moi, et je voulais que tu le saches.`
+        ];
+        message = templates[Math.floor(Math.random() * templates.length)];
+      }
+
+      if (type === "mignon") {
+        const templates = [
+          `${name}, j’espère que ta journée est douce. Tu le mérites vraiment.`,
+          `Juste un petit message pour te rappeler que tu es important(e) pour moi, ${name}.`,
+          `${name}, quelqu’un pense à toi aujourd’hui, et cette personne sourit en pensant à toi.`
+        ];
+        message = templates[Math.floor(Math.random() * templates.length)];
+      }
+
+      if (type === "crush") {
+        const templates = [
+          `${name}, je crois que j’ai un petit crush sur toi… et ça fait un moment que je voulais te le dire.`,
+          `Je ne sais pas trop comment le formuler, ${name}, mais tu me plais vraiment beaucoup.`,
+          `${name}, j’ai un truc à t’avouer : tu es la personne à qui je pense un peu trop souvent.`
+        ];
+        message = templates[Math.floor(Math.random() * templates.length)];
+      }
+
+      result.value = message;
+      ajouterHistoriqueGlobal(name, message);
+      ajouterMessagePourPersonne(name, message);
+    }
+
+    function copierMessage() {
+      const result = document.getElementById('result');
+      if (!result.value) return;
+      result.select();
+      document.execCommand('copy');
+      alert("Message copié !");
+    }
+
+    // ---------- Historique global ----------
+    function ajouterHistoriqueGlobal(nom, message) {
+      const historique = JSON.parse(localStorage.getItem("historique")) || [];
+      historique.push({ nom, message, date: new Date().toLocaleString() });
+      localStorage.setItem("historique", JSON.stringify(historique));
+      afficherHistorique();
+    }
+
+    function afficherHistorique() {
+      const historique = JSON.parse(localStorage.getItem("historique")) || [];
+      const ul = document.getElementById("historique");
+      if (!ul) return;
+      ul.innerHTML = "";
+      historique.slice().reverse().forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `${item.date} — ${item.nom} : ${item.message}`;
+        ul.appendChild(li);
+      });
+    }
+
+    function viderHistorique() {
+      if (confirm("Tu es sûr de vouloir vider tout l'historique ?")) {
+        localStorage.removeItem("historique");
+        afficherHistorique();
+      }
+    }
+
+    // ---------- Personnes & historique par personne ----------
+    function getPersonnes() {
+      return JSON.parse(localStorage.getItem("personnes")) || [];
+    }
+
+    function savePersonnes(personnes) {
+      localStorage.setItem("personnes", JSON.stringify(personnes));
+    }
+
+    function ajouterPersonne() {
+      const nom = document.getElementById("nomPersonne").value.trim();
+      const fichier = document.getElementById("imagePersonne").files[0];
+
+      if (!nom) {
+        alert("Entre un nom.");
+        return;
+      }
+
+      let personnes = getPersonnes();
+      let personne = personnes.find(p => p.nom.toLowerCase() === nom.toLowerCase());
+
+      const majPersonne = (imageData) => {
+        if (!personne) {
+          personne = { nom, image: imageData || null, messages: [] };
+          personnes.push(personne);
+        } else {
+          if (imageData !== undefined) {
+            personne.image = imageData || personne.image;
+          }
+        }
+        savePersonnes(personnes);
+        document.getElementById("nomPersonne").value = "";
+        document.getElementById("imagePersonne").value = "";
+        afficherPersonnes();
+      };
+
+      if (fichier) {
+        const lecteur = new FileReader();
+        lecteur.onload = function(e) {
+          majPersonne(e.target.result);
+        };
+        lecteur.readAsDataURL(fichier);
+      } else {
+        majPersonne(undefined);
+      }
+    }
+
+    function afficherPersonnes() {
+      const personnes = getPersonnes();
+      const div = document.getElementById("listePersonnes");
+      if (!div) return;
+      div.innerHTML = "";
+
+      personnes.forEach((p, index) => {
+        const bloc = document.createElement("div");
+        bloc.className = "person-card";
+        bloc.onclick = () => afficherDetailsPersonne(index);
+
+        if (p.image) {
+          const img = document.createElement("img");
+          img.src = p.image;
+          img.alt = p.nom;
+          bloc.appendChild(img);
+        } else {
+          const placeholder = document.createElement("div");
+          placeholder.className = "person-placeholder";
+          placeholder.textContent = p.nom.charAt(0).toUpperCase();
+          bloc.appendChild(placeholder);
+        }
+
+        const nom = document.createElement("p");
+        nom.textContent = p.nom;
+        bloc.appendChild(nom);
+
+        const count = document.createElement("p");
+        count.style.fontSize = "11px";
+        count.style.color = "#666";
+        count.textContent = `${(p.messages || []).length} message(s)`;
+        bloc.appendChild(count);
+
+        div.appendChild(bloc);
+      });
+
+      document.getElementById("personDetails").innerHTML = "";
+    }
+
+    function ajouterMessagePourPersonne(nom, message) {
+      let personnes = getPersonnes();
+      let personne = personnes.find(p => p.nom.toLowerCase() === nom.toLowerCase());
+
+      if (!personne) {
+        personne = { nom, image: null, messages: [] };
+        personnes.push(personne);
+      }
+
+      personne.messages = personne.messages || [];
+      personne.messages.push({
+        texte: message,
+        date: new Date().toLocaleString(),
+        resultat: null
+      });
+
+      savePersonnes(personnes);
+      afficherPersonnes();
+    }
+
+    function afficherDetailsPersonne(index) {
+      const personnes = getPersonnes();
+      const p = personnes[index];
+      const container = document.getElementById("personDetails");
+      container.innerHTML = "";
+
+      const titre = document.createElement("h3");
+      titre.textContent = `Messages pour ${p.nom}`;
+      container.appendChild(titre);
+
+      if (!p.messages || p.messages.length === 0) {
+        const info = document.createElement("p");
+        info.textContent = "Aucun message encore généré pour cette personne.";
+        container.appendChild(info);
+        return;
+      }
+
+      p.messages.slice().reverse().forEach((m, idx) => {
+        const bloc = document.createElement("div");
+        bloc.className = "person-message";
+
+        const txt = document.createElement("div");
+        txt.textContent = `${m.date} — ${m.texte}`;
+        bloc.appendChild(txt);
+
+        if (m.resultat === "oui") {
+          const badge = document.createElement("span");
+          badge.className = "badge-result badge-oui";
+          badge.textContent = "Ça a marché 👍";
+          bloc.appendChild(badge);
+        } else if (m.resultat === "non") {
+          const badge = document.createElement("span");
+          badge.className = "badge-result badge-non";
+          badge.textContent = "Ça n’a pas marché 👎";
+          bloc.appendChild(badge);
+        }
+
+        const btnOui = document.createElement("button");
+        btnOui.textContent = "👍 Ça a marché";
+        btnOui.onclick = () => setResultatMessage(index, p.messages.length - 1 - idx, "oui");
+
+        const btnNon = document.createElement("button");
+        btnNon.textContent = "👎 Ça n’a pas marché";
+        btnNon.onclick = () => setResultatMessage(index, p.messages.length - 1 - idx, "non");
+
+        bloc.appendChild(document.createElement("br"));
+        bloc.appendChild(btnOui);
+        bloc.appendChild(btnNon);
+
+        container.appendChild(bloc);
+      });
+    }
+
+    function setResultatMessage(indexPersonne, indexMessage, resultat) {
+      const personnes = getPersonnes();
+      if (!personnes[indexPersonne] || !personnes[indexPersonne].messages[indexMessage]) return;
+      personnes[indexPersonne].messages[indexMessage].resultat = resultat;
+      savePersonnes(personnes);
+      afficherDetailsPersonne(indexPersonne);
+    }
+
+    // ---------- Musique ----------
+    function playMusic() {
+      const audio = document.getElementById("musique");
+      audio.play();
+    }
+
+    function changeVolume(v) {
+      const audio = document.getElementById("musique");
+      audio.volume = v;
+      localStorage.setItem("volume", v);
+    }
+
+    function choisirMusiqueIntegrée() {
+      const select = document.getElementById("musiqueChoix");
+      const value = select.value;
+      const audio = document.getElementById("musique");
+      const source = document.getElementById("musiqueSource");
+
+      let fichier = "musique_defaut.mp3";
+      if (value === "m1") fichier = "musique1.mp3";
+      if (value === "m2") fichier = "musique2.mp3";
+      if (value === "m3") fichier = "musique3.mp3";
+      if (value === "m4") fichier = "musique4.mp3";
+      if (value === "m5") fichier = "musique5.mp3";
+      if (value === "m6") fichier = "musique6.mp3";
+      if (value === "m7") fichier = "musique7.mp3";
+      if (value === "m8") fichier = "musique8.mp3";
+      if (value === "m9") fichier = "musique9.mp3";
+      if (value === "m10") fichier = "musique10.mp3";
+
+      source.src = fichier;
+      audio.load();
+      audio.play();
+
+      localStorage.setItem("musicMode", "builtin");
+      localStorage.setItem("musicFile", fichier);
+      localStorage.removeItem("musicCustomData");
+    }
+
+    function chargerMusiquePerso() {
+      const fichier = document.getElementById("musiqueFile").files[0];
+      if (!fichier) return;
+
+      const lecteur = new FileReader();
+      lecteur.onload = function(e) {
+        const dataUrl = e.target.result;
+        const audio = document.getElementById("musique");
+        const source = document.getElementById("musiqueSource");
+        source.src = dataUrl;
+        audio.load();
+        audio.play();
+
+        localStorage.setItem("musicMode", "custom");
+        localStorage.setItem("musicCustomData", dataUrl);
+      };
+      lecteur.readAsDataURL(fichier);
+    }
+
+    function restaurerMusique() {
+      const audio = document.getElementById("musique");
+      const source = document.getElementById("musiqueSource");
+      const mode = localStorage.getItem("musicMode");
+      const fichier = localStorage.getItem("musicFile");
+      const customData = localStorage.getItem("musicCustomData");
+
+      if (mode === "builtin" && fichier) {
+        source.src = fichier;
+      } else if (mode === "custom" && customData) {
+        source.src = customData;
+      } else {
+        source.src = "musique_defaut.mp3";
+      }
+      audio.load();
+    }
+
+    // ---------- Au chargement ----------
+    window.onload = function() {
+      const user = localStorage.getItem("user");
+      const savedVolume = localStorage.getItem("volume");
+
+      restaurerMusique();
+
+      if (savedVolume !== null) {
+        document.getElementById("volume").value = savedVolume;
+        document.getElementById("musique").volume = savedVolume;
+      } else {
+        document.getElementById("musique").volume = 0.4;
+      }
+
+      if (user) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("app").style.display = "block";
+        afficherPersonnes();
+        afficherHistorique();
+      }
+    };
+  </script>
+</body>
+</html>
